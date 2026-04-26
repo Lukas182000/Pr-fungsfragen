@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernquiz – Betriebliche Zusammenhänge Obstbau</title>
+<style>
+  :root {
+    --gruen: #2e7d32;
+    --hellgruen: #4caf50;
+    --dunkel: #1b5e20;
+    --bg: #f1f8e9;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --grau: #6c757d;
+    --gelb: #f9a825;
+    --rot: #c62828;
+    --blau: #1565c0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--dunkel), var(--gruen));
+    color: white;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header .subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+  .stats-bar {
+    display: flex; gap: 16px; font-size: 0.85rem;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.3rem; font-weight: 700; }
+  .stat-label { opacity: 0.8; font-size: 0.7rem; }
+
+  /* CATEGORY NAV */
+  .cat-nav {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 16px 24px;
+    background: white;
+    border-bottom: 2px solid #ddd;
+  }
+  .cat-btn {
+    padding: 6px 14px;
+    border: 2px solid var(--gruen);
+    background: white;
+    color: var(--gruen);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--gruen); color: white;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    padding: 12px 24px;
+    background: white;
+    border-bottom: 1px solid #eee;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-bar-outer {
+    flex: 1; height: 10px; background: #e0e0e0; border-radius: 5px; overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%; background: linear-gradient(90deg, var(--hellgruen), var(--dunkel));
+    border-radius: 5px; transition: width 0.4s;
+  }
+  .progress-text { font-size: 0.82rem; color: var(--grau); white-space: nowrap; }
+
+  /* MAIN */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 16px 60px;
+  }
+
+  /* CARD */
+  .card-container {
+    perspective: 1200px;
+    margin-bottom: 20px;
+  }
+  .card {
+    width: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+    display: grid;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    grid-area: 1 / 1;
+    min-height: 220px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    padding: 30px 32px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .card-front {
+    background: var(--card-bg);
+    border-left: 6px solid var(--gruen);
+  }
+  .card-back {
+    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+    border-left: 6px solid var(--hellgruen);
+    transform: rotateY(180deg);
+  }
+  .card-nr {
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--gruen); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .card-category {
+    display: inline-block;
+    background: var(--bg);
+    color: var(--dunkel);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid #c8e6c9;
+  }
+  .card-question {
+    font-size: 1.08rem;
+    line-height: 1.6;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .card-hint {
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--grau);
+    text-align: center;
+    opacity: 0.7;
+  }
+  .card-answer-label {
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--dunkel); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .card-answer {
+    font-size: 1.0rem;
+    line-height: 1.7;
+    color: #2e3a2e;
+  }
+  .card-answer ul { padding-left: 18px; }
+  .card-answer li { margin-bottom: 4px; }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex; gap: 12px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .btn {
+    padding: 11px 26px;
+    border: none; border-radius: 10px;
+    font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-falsch { background: #ffebee; color: var(--rot); border: 2px solid #ef9a9a; }
+  .btn-falsch:hover { background: var(--rot); color: white; }
+  .btn-richtig { background: #e8f5e9; color: var(--dunkel); border: 2px solid #a5d6a7; }
+  .btn-richtig:hover { background: var(--dunkel); color: white; }
+  .btn-weiter { background: var(--gruen); color: white; }
+  .btn-weiter:hover { background: var(--dunkel); }
+  .btn-zufall { background: #e3f2fd; color: var(--blau); border: 2px solid #90caf9; }
+  .btn-zufall:hover { background: var(--blau); color: white; }
+  .btn-reset { background: #fff8e1; color: var(--gelb); border: 2px solid #ffe082; }
+  .btn-reset:hover { background: var(--gelb); color: white; }
+
+  /* FEEDBACK */
+  .feedback-row {
+    display: none; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .feedback-row.show { display: flex; }
+
+  /* CONTROL ROW */
+  .control-row {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* DONE MESSAGE */
+  .done-msg {
+    display: none; text-align: center;
+    background: white; border-radius: 16px;
+    padding: 40px; box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+  }
+  .done-msg.show { display: block; }
+  .done-msg h2 { color: var(--dunkel); font-size: 1.6rem; margin-bottom: 12px; }
+  .done-msg p { color: var(--grau); margin-bottom: 20px; }
+  .score-ring {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: conic-gradient(var(--hellgruen) 0%, #e0e0e0 0%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 1.5rem; font-weight: 700; color: var(--dunkel);
+    position: relative;
+  }
+
+  /* TOOLTIP */
+  .tip {
+    font-size: 0.8rem; color: var(--grau);
+    text-align: center; margin-top: -6px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="subtitle">Prüfungsvorbereitung Gärtner/Gärtnerin</div>
+    <h1>🌿 Betriebliche Zusammenhänge – Obstbau</h1>
+  </div>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="statRichtig">0</div><div class="stat-label">✅ Richtig</div></div>
+    <div class="stat"><div class="stat-num" id="statFalsch">0</div><div class="stat-label">❌ Falsch</div></div>
+    <div class="stat"><div class="stat-num" id="statGesamt">0</div><div class="stat-label">Gesamt</div></div>
+  </div>
+</header>
+
+<div class="cat-nav" id="catNav">
+  <button class="cat-btn active" onclick="filterCat('Alle')">Alle</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">0 / 0</div>
+</div>
+
+<main>
+  <div class="card-container" id="cardContainer">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="card-face card-front">
+        <div class="card-nr" id="cardNr">Frage 1</div>
+        <div class="card-category" id="cardCat">–</div>
+        <div class="card-question" id="cardQ">Lade Fragen…</div>
+        <div class="card-hint">👆 Klicken zum Aufdecken der Antwort</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-answer-label">✅ Musterlösung</div>
+        <div class="card-answer" id="cardA"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tip" id="flipTip">Karte umdrehen → dann bewerten</p>
+
+  <div class="feedback-row" id="feedbackRow">
+    <button class="btn btn-falsch" onclick="bewerten(false)">❌ Noch nicht gewusst</button>
+    <button class="btn btn-richtig" onclick="bewerten(true)">✅ Gewusst!</button>
+  </div>
+
+  <div class="btn-row" id="controlRow">
+    <button class="btn btn-weiter" onclick="naechste()">Nächste Frage ▶</button>
+    <button class="btn btn-zufall" onclick="zufaellig()">🔀 Zufällig</button>
+    <button class="btn btn-reset" onclick="resetQuiz()">🔄 Neu starten</button>
+  </div>
+
+  <div class="done-msg" id="doneMsg">
+    <h2>🎉 Alle Fragen durch!</h2>
+    <div class="score-ring" id="scoreRing">–%</div>
+    <p id="doneText">Super gemacht! Weiter üben für Dienstag.</p>
+    <button class="btn btn-weiter" onclick="resetQuiz()">🔄 Nochmal von vorne</button>
+  </div>
+</main>
+
+<script>
+const FRAGEN = [
+  // ── 01. BÖDEN ──────────────────────────────────────────────
+  {id:"01.01.02", kat:"01 Böden", f:"Ordnen Sie den Bodenarten ihre Merkmale zu (Sand / Ton):\n• bessere Durchlüftung\n• schnellere Erwärmung\n• höheres Pufferungsvermögen\n• höheres Wasserhaltevermögen\n• höheres Nährstoffhaltevermögen\n• im Frühjahr früher zu bearbeiten",
+    a:"Sandboden: bessere Durchlüftung ✓, schnellere Erwärmung ✓, im Frühjahr früher zu bearbeiten ✓\nTonboden: höheres Pufferungsvermögen ✓, höheres Wasserhaltevermögen ✓, höheres Nährstoffhaltevermögen ✓"},
+  {id:"01.01.04", kat:"01 Böden", f:"Erläutern Sie den Begriff „leichte Böden”!", a:"Sandige Böden, die leicht zu bearbeiten sind – hoher Sandanteil, große Teilchen, hoher Luftanteil."},
+  {id:"01.01.06", kat:"01 Böden", f:"Nennen Sie drei Eigenschaften von „leichten Böden”!", a:"1) Sandig\n2) Gute Durchlüftung\n3) Geringes Nährstoffspeichervermögen"},
+  {id:"01.01.08", kat:"01 Böden", f:"Erläutern Sie den Begriff „schwere Böden”!", a:"Tonreiche Böden, schwer zu bearbeiten – kleine Teilchen, gute Wasserhaltekraft, hoher Arbeitsaufwand."},
+  {id:"01.01.10", kat:"01 Böden", f:"Nennen Sie drei Eigenschaften von „schweren Böden”!", a:"1) Kann gut Wasser halten\n2) Kann gut Nährstoffe halten\n3) Im Frühjahr schwer zu bearbeiten"},
+  {id:"01.01.12", kat:"01 Böden", f:"Woraus bestehen die für eine gute Bodenstruktur wichtigen „Krümel”?", a:"Aus Tonteilchen, Humus und Komplexbildung mit Calcium-Brücken."},
+  {id:"01.01.14", kat:"01 Böden", f:"Nennen Sie zwei Maßnahmen, die die Bodengare positiv beeinflussen!", a:"1) Kalken\n2) Mulchen/Kompost ausbringen"},
+  {id:"01.01.16", kat:"01 Böden", f:"Nennen Sie zwei Faktoren, die die Bodengare negativ beeinflussen!", a:"1) Staunässe\n2) Häufiges Fräsen"},
+  {id:"01.01.18", kat:"01 Böden", f:"Erläutern Sie den Begriff „Kapillarwasser” im Boden!", a:"Wasser, das von unten nach oben steigen kann und Pflanzen mit Wasser versorgt (günstig bei Tieflehm im Obstbau)."},
+  {id:"01.01.20", kat:"01 Böden", f:"Beschreiben Sie zwei Maßnahmen zur Verbesserung der Wasserhaltefähigkeit eines sandigen Bodens!", a:"1) Humusaufbau (Kompost, Stallmist)\n2) Einarbeitung von Ton/Lehm"},
+  {id:"01.01.22", kat:"01 Böden", f:"Ein Gärtner hackt im Sommer seine Freilandflächen. Beschreiben Sie eine Auswirkung auf den Wasserhaushalt!", a:"Durch das Hacken werden die Bodenkapillare zerstört → der Boden verdunstet weniger (\"Einmal Hacken ersetzt dreimal Gießen\")."},
+  {id:"01.02.02", kat:"01 Böden", f:"Was wird mit dem pH-Wert eines Bodens angegeben?", a:"Der pH-Wert gibt an, wie sauer oder alkalisch ein Boden ist (Reaktion des Bodens)."},
+  {id:"01.02.04", kat:"01 Böden", f:"Geben Sie für die Bodenreaktionen die pH-Wert-Bereiche an:\n• stark sauer\n• schwach sauer\n• neutral\n• schwach alkalisch", a:"Stark sauer: 3,5 – 4,5\nSchwach sauer: 4,5 – 6,0\nNeutral: 6,0 – 7,0\nSchwach alkalisch: ab 7,0"},
+  {id:"01.02.06", kat:"01 Böden", f:"Beschreiben Sie eine Auswirkung eines zu hohen pH-Wertes auf die Pflanze!", a:"Die Pflanze kann verschiedene Nährstoffe nicht mehr aufnehmen (z.B. Eisenmangel / Chlorose)."},
+  {id:"01.02.10", kat:"01 Böden", f:"Nennen Sie je eine Maßnahme zur Erhöhung und zur Senkung des pH-Wertes!", a:"Erhöhung: Kalkung\nSenkung: Ausbringen von Schwefellinsen (physiologisch saure Dünger)"},
+  {id:"01.02.12", kat:"01 Böden", f:"Nennen Sie zwei Ursachen für eine Bodenversauerung!", a:"1) Saure (sauer wirkende) Düngemittel\n2) Starker Regen / Auswaschung von Basen"},
+  {id:"01.02.14", kat:"01 Böden", f:"Nennen Sie zwei Düngemittel für die Erhaltungskalkung von schweren Böden!", a:"1) Brandkalk\n2) Magnesiumkalk (Dolomit)"},
+  {id:"01.02.16", kat:"01 Böden", f:"Erläutern Sie zwei positive Wirkungen einer Kalkung!", a:"1) Verbesserung des Bodengefüges (Krümelstruktur)\n2) Erhöhung des pH-Wertes"},
+  {id:"01.02.20", kat:"01 Böden", f:"Warum müssen bei einer Bodenuntersuchung mehrere Einzelproben vereinigt werden?", a:"Das Ergebnis wird genauer – Schwankungen innerhalb der Fläche werden ausgeglichen."},
+  {id:"01.02.22", kat:"01 Böden", f:"Wie wird eine Bodenprobe von einer großen Freilandfläche fachgerecht entnommen?", a:"An 20 Stellen in einer geometrischen Laufstrecke (Zick-Zack) entnehmen und vereinigen."},
+  {id:"01.02.24", kat:"01 Böden", f:"Bei einer Bodenuntersuchung ist für Phosphor die Gehaltsklasse „E” festgestellt worden. Wie viel Phosphor ist zu düngen?", a:"Es ist keine Düngung erforderlich (Gehaltsklasse E = sehr hoher Gehalt)."},
+  {id:"01.02.26", kat:"01 Böden", f:"Erklären Sie den Begriff „Pufferung” eines Bodens!", a:"Der Boden kann Nährstoffe und Wasser zwischenspeichern und pH-Veränderungen abpuffern."},
+  {id:"01.03.06", kat:"01 Böden", f:"Welche Bodeneigenschaft ist für folgende Obstkulturen jeweils optimal?\n• Äpfel auf M9\n• Johannisbeeren\n• Heidelbeeren\n• Erdbeeren", a:"Äpfel M9: tonhaltiger Boden, der Wasser & Nährstoffe speichern kann\nJohannisbeeren: sandiger Boden mit guter Bodenluft, wenig Staunässe\nHeidelbeeren: moorig-sauer, Waldboden mit viel Humus\nErdbeeren: sandig und leicht"},
+  {id:"01.03.12", kat:"01 Böden", f:"Welche Bodenart und welcher pH-Wert sind für Heidelbeeren optimal?", a:"Bodenart: mooriger / humoser Boden\npH-Wert: 3,5 – 4,0"},
+  {id:"01.04.02", kat:"01 Böden", f:"Nennen Sie zwei Schädigungen der Bodenstruktur durch unsachgemäße Bodenbearbeitung!", a:"1) Verdichtung bei Bearbeitung im nassen Zustand\n2) \"Totfräsen\" / Entstehung einer Frässohle"},
+  {id:"01.04.16", kat:"01 Böden", f:"Warum sollte ein Boden bei der Bodenbearbeitung (z.B. Fräsen) abgetrocknet sein?", a:"Um Verschlämmungen und Bodenverdichtungen zu verhindern."},
+  {id:"01.04.18", kat:"01 Böden", f:"Welche negativen Auswirkungen hat häufiger Einsatz der Fräse?", a:"1) \"Totfräsen\" (Zerstörung der Bodenstruktur)\n2) Entstehung einer Frässohle"},
+  {id:"01.04.20", kat:"01 Böden", f:"Nennen Sie drei Möglichkeiten zur Vorbeugung von Bodenerosion!", a:"1) Zwischenfrüchte / Gründüngung anbauen\n2) Quer zum Hang bearbeiten\n3) Windschutzhecken pflanzen"},
+  {id:"01.05.02", kat:"01 Böden", f:"Wie hoch sind die anzustrebenden Humusgehalte in Kernobstplantagen in Niedersachsen?\n• Sand: ca. __ %\n• Lehm: ca. __ %", a:"Sand: ca. 3–4 %\nLehm: ca. 5–8 %"},
+  {id:"01.05.14", kat:"01 Böden", f:"Nennen Sie drei günstige Wirkungen von Stallmist auf den Boden!", a:"1) Verbesserung des Humusanteils\n2) Stickstoffdüngung\n3) Verbesserung des Wasserhaltevermögens"},
+  {id:"01.05.22", kat:"01 Böden", f:"Nennen Sie vier positive Auswirkungen des Mulchens auf Freilandböden!", a:"1) Förderung des Bodenlebens\n2) Verdunstungsschutz\n3) Vermeidung von Unkraut\n4) Förderung der Krümelbildung"},
+  {id:"01.05.30", kat:"01 Böden", f:"Beurteilen Sie das Grasmulchverfahren mit Freihaltung der Baumstreifen!", a:"Vorteile: Humusaufbau im Baumstreifen, besserer Wasserhaushalt, Auswaschung vermieden, gute Befahrbarkeit.\nNachteile: Wühlmausschäden möglich."},
+  {id:"01.05.42", kat:"01 Böden", f:"Nennen Sie vier Vorteile der Gründüngung!", a:"1) Humusaufbau\n2) Verbesserung der Krümelstruktur\n3) Förderung des Bodenlebens\n4) Verbesserung des Wasserhaushalts"},
+  {id:"01.05.52", kat:"01 Böden", f:"Nennen Sie zwei abfrierende und zwei nicht abfrierende Gründüngungspflanzen!", a:"Abfrierend: Ölrettich, Tagetes\nNicht abfrierend: Senf, Luzerne"},
+  {id:"01.05.54", kat:"01 Böden", f:"Nennen Sie je eine besondere Eigenschaft: Phacelia, Ölrettich, Lupine, Winterroggen", a:"Phacelia: bienenfreundlich\nÖlrettich: dicke Wurzeln (Nematoden)\nLupine: Stickstoffsammler (Leguminose)\nWinterroggen: Erosionsschutz im Winter"},
+  {id:"01.05.64", kat:"01 Böden", f:"Wann sollten Gründüngungspflanzen in den Boden eingearbeitet werden?", a:"Kurz vor der Blüte (wenn sie kurz vor der Blüte stehen) – dann ist der Stickstoffgehalt am höchsten."},
+  {id:"01.05.68", kat:"01 Böden", f:"Warum wachsen Leguminosen (Fabaceae) gut auf stickstoffarmen Böden?", a:"Sie haben eine Symbiose mit stickstoffbindenden Bakterien (Knöllchenbakterien) und können Luftstickstoff binden."},
+  {id:"01.05.78", kat:"01 Böden", f:"Welche Funktionen erfüllen Regenwürmer im Boden?", a:"1) Humusaufbau\n2) Bodendurchmischung (Bioturbation / Bodenlockerung)"},
+
+  // ── 03. DÜNGUNG ──────────────────────────────────────────────
+  {id:"03.01.02", kat:"03 Düngung", f:"Nennen Sie drei mineralische Hauptnährelemente!", a:"Stickstoff (N), Phosphor (P), Kalium (K)"},
+  {id:"03.01.04", kat:"03 Düngung", f:"Nennen Sie drei weitere mineralische Hauptnährelemente (außer N, P, K)!", a:"Magnesium (Mg), Schwefel (S), Calcium (Ca)"},
+  {id:"03.01.06", kat:"03 Düngung", f:"Welche Aufgaben haben N, P, K und Mg in der Pflanze?", a:"N: Wachstum / Blattmasse\nP: Blütenbildung, Wurzelwachstum\nK: Winterhärte, Wasserhaushalt\nMg: Photosynthese (Chlorophyll)"},
+  {id:"03.01.08", kat:"03 Düngung", f:"In welchen drei chemischen Formen wird Stickstoff von Pflanzen aufgenommen?", a:"1) Nitrat (NO₃⁻)\n2) Ammonium (NH₄⁺)\n3) Harnstoff"},
+  {id:"03.01.10", kat:"03 Düngung", f:"Welcher Nährstoff wird bei hohen Niederschlägen am ehesten ausgewaschen?", a:"Nitrat (NO₃⁻) – weil der Boden negativ geladen ist und Nitrat ebenfalls negativ und daher leicht ausgewaschen wird."},
+  {id:"03.01.14", kat:"03 Düngung", f:"Nennen Sie drei Symptome für Stickstoffmangel an Pflanzen!", a:"1) Wenig Wachstum\n2) Kleine Früchte\n3) Gelbe / aufgehellte Blätter"},
+  {id:"03.01.18", kat:"03 Düngung", f:"Nennen Sie drei Auswirkungen von Stickstoffüberschuss auf die Pflanze!", a:"1) Übermäßiges Wachstum\n2) Erhöhte Krankheitsanfälligkeit\n3) Wenig Früchte"},
+  {id:"03.01.24", kat:"03 Düngung", f:"Nennen Sie drei typische Symptome für Kaliummangel!", a:"1) Aufgehellte / helle Blätter\n2) Geringe Winterhärte\n3) Weiche Pflanzen, wenig Früchte"},
+  {id:"03.01.26", kat:"03 Düngung", f:"Nennen Sie ein typisches Symptom für Calziummangel beim Apfel!", a:"Stippe: bräunliche Stellen im Apfelfleisch"},
+  {id:"03.01.30", kat:"03 Düngung", f:"Beschreiben Sie Erscheinungsbild und Ursache der Stippe beim Apfel!", a:"Erscheinungsbild: bräunliche Stellen im Apfelfleisch\nUrsache: Calziummangel (schlechte Ca-Verlagerung in die Frucht)"},
+  {id:"03.01.34", kat:"03 Düngung", f:"Warum kann ein starker Rückschnitt beim Apfel zu Stippe führen?", a:"Starke Wachstumsreaktion → wenige, aber große Früchte → schlechte Calciumversorgung der Früchte → Stippe."},
+  {id:"03.01.36", kat:"03 Düngung", f:"Wie unterscheiden Sie Eisenmangel und Magnesiummangel an Pflanzen?", a:"Fe-Mangel: Chlorose zuerst an jungen Blättern (Triebspitze)\nMg-Mangel: Chlorose zuerst an alten Blättern (Interveinalchlorose)"},
+  {id:"03.01.38", kat:"03 Düngung", f:"Nennen Sie vier Spurennährelemente, die Pflanzen benötigen!", a:"Bor (B), Mangan (Mn), Eisen (Fe), Zink (Zn)"},
+  {id:"03.02.02", kat:"03 Düngung", f:"Nennen Sie zwei Stickstoffdüngemittel mit hohem Nitratanteil!", a:"1) Kalkammonsalpeter (KAS)\n2) Kalksalpeter\n(auch: Ammonsulfatsalpeter)"},
+  {id:"03.02.04", kat:"03 Düngung", f:"Nennen Sie zwei Stickstoffdüngemittel, die kein Nitrat enthalten!", a:"1) Harnstoff\n2) Kalkstickstoff"},
+  {id:"03.02.06", kat:"03 Düngung", f:"Ordnen Sie die Wirkungsweise zu:\nAmmonsulfatsalpeter, Harnstoff, Kalkammonsalpeter, Kalksalpeter, Kalkstickstoff, schwefelsaures Ammoniak", a:"Sauer: Ammonsulfatsalpeter, schwefelsaures Ammoniak, Harnstoff\nNeutral: Kalkammonsalpeter\nAlkalisch: Kalksalpeter, Kalkstickstoff"},
+  {id:"03.02.10", kat:"03 Düngung", f:"Wirkungsgeschwindigkeit: Kalksalpeter, Hornspäne, Kalkstickstoff, Harnstoff als Blattdünger?", a:"Schnell: Kalksalpeter Ca(NO₃)₂, Harnstoff als Blattdünger\nLangsam: Hornspäne, Kalkstickstoff CaCN₂"},
+  {id:"03.02.18", kat:"03 Düngung", f:"Auf einem Düngemittelsack steht „Blaukorn Universal 12-12-17-2”. Wie hoch ist der MgO-Anteil?", a:"2 % MgO"},
+  {id:"03.02.38", kat:"03 Düngung", f:"Warum gehören Hornspäne zur Gruppe der langsam wirkenden Düngemittel?", a:"Der Dünger muss erst durch Bodenorganismen mineralisiert werden, bevor der Stickstoff pflanzenverfügbar ist."},
+  {id:"03.02.44", kat:"03 Düngung", f:"Welches Nährelement ist in Hornspänen hauptsächlich enthalten?", a:"Stickstoff (N)"},
+  {id:"03.02.46", kat:"03 Düngung", f:"Warum ist Hornmehl zur zügigen Behebung von Stickstoffmangel besser geeignet als Hornspäne?", a:"Hornmehl hat eine größere Oberfläche und wird dadurch schneller mineralisiert."},
+  {id:"03.03.02", kat:"03 Düngung", f:"Nennen Sie zwei Vor- und zwei Nachteile einer Blattdüngung!", a:"Vorteile: 1) Kurze Wege in die Pflanze\n2) Weniger Verluste\nNachteile: 1) Behandlung der Symptome, nicht der Ursache\n2) Teuer"},
+  {id:"03.05.02", kat:"03 Düngung", f:"Was sagt das „Gesetz vom Minimum” in der Pflanzenernährung aus?", a:"Der Faktor, der im Minimum vorliegt (= Mangel), begrenzt das Wachstum der Pflanze."},
+  {id:"03.05.06", kat:"03 Düngung", f:"Was ist ein N-Sollwert?", a:"Die angestrebte Stickstoffmenge im Boden für eine bestimmte Kultur."},
+  {id:"03.05.10", kat:"03 Düngung", f:"Welche Nmin-Gehalte werden in einer konventionellen Apfel-Intensivanlage angestrebt?", a:"60–80 kg Nmin pro Hektar"},
+  {id:"03.05.12", kat:"03 Düngung", f:"Geben Sie den Nährstoffentzug durch Fruchtertrag in einer Apfelintensivanlage an (N, P, K)!", a:"N: ca. 40 kg/ha\nP: ca. 12 kg/ha\nK: ca. 80 kg/ha"},
+  {id:"03.05.16", kat:"03 Düngung", f:"Was bedeutet Nmin?", a:"Der Mineralstickstoffgehalt in der von den Pflanzen nutzbaren Bodenschicht."},
+  {id:"03.06.02", kat:"03 Düngung", f:"In welchem Zeitraum darf laut Düngeverordnung kein Kompost/Festmist auf Freilandflächen ausgebracht werden?", a:"01. November bis 31. Januar (ca. 01.11. – 31.01.)"},
+  {id:"03.06.08", kat:"03 Düngung", f:"Nennen Sie drei Faktoren, die bei der Düngebedarfsermittlung für Stickstoff berücksichtigt werden müssen!", a:"1) Bodenanalyse (Nmin)\n2) Bedarf der Kultur\n3) Gesetzliche Höchstmengen"},
+  {id:"03.06.10", kat:"03 Düngung", f:"Ab welchen Ausbringungsmengen handelt es sich laut DüV um \"wesentliche Nährstoffmengen\"?", a:"Stickstoff (N): ab 50 kg/ha und Jahr\nPhosphor (P₂O₅): ab 30 kg/ha und Jahr"},
+  {id:"03.07.02", kat:"03 Düngung", f:"Warum soll Stickstoff (Nitrat) nur in den Mengen verabreicht werden, die unmittelbar benötigt werden? (2 Gründe)", a:"1) Gefahr der Auswaschung ins Grundwasser\n2) Teuer / unwirtschaftlich"},
+  {id:"03.07.14", kat:"03 Düngung", f:"Nennen Sie zwei Stickstoffdüngemittel/-formen zur Reduzierung der Auswaschung ins Grundwasser!", a:"1) Kalkstickstoff\n2) Harnstoff (langsam wirkend)"},
+  {id:"03.07.16", kat:"03 Düngung", f:"Nennen Sie zwei Möglichkeiten der Stickstoffdüngung im ökologischen Obstanbau!", a:"1) Stallmist / Champost\n2) Vinasse (organischer Flüssigdünger)"},
+  {id:"03.07.20", kat:"03 Düngung", f:"Warum werden manchen Düngemitteln Nitrifikationshemmstoffe zugefügt (z.B. ENTEC, NovaTec)?", a:"Der Stickstoff wird langsamer freigesetzt → Düngung kann besser an den Kulturbedarf angepasst werden → weniger Auswaschung."},
+
+  // ── 04. PFLANZENSCHUTZ ──────────────────────────────────────────────
+  {id:"04.01.02", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei vorbeugende Maßnahmen zur Reduzierung chemischer Pflanzenschutzmaßnahmen!", a:"1) Ruhiger, lichter Baumaufbau durch Schnittmaßnahmen\n2) Resistente Sortenwahl"},
+  {id:"04.01.12", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Maßnahmen zur Vorbeugung von Blattläusen im Obstbau!", a:"1) Nützlinge fördern\n2) Bedarfsgerechte Stickstoffdüngung (kein Überschuss)"},
+  {id:"04.01.22", kat:"04 Pflanzenschutz", f:"Welche Gründüngungspflanze reduziert den Nematodenbesatz für Erdbeerflächen?", a:"Tagetes (Studentenblume)"},
+  {id:"04.01.23", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Tagetes-Arten gegen Pratylenchus in Erdbeerkulturen!", a:"1) Tagetes patula (Durango)\n2) Tagetes patula (Bolero)"},
+  {id:"04.01.30", kat:"04 Pflanzenschutz", f:"Erklären Sie den Begriff „wirtswechselnd” bei Rostpilzen!", a:"Der Pilz benötigt zwei verschiedene Wirtspflanzen, um seinen Lebenszyklus zu vollenden (z.B. Birnengitterrost: Birne ↔ Wacholder)."},
+  {id:"04.01.32", kat:"04 Pflanzenschutz", f:"Welches Nadelgehölz kann als Zwischenwirt für den Birnengitterrostpilz problematisch sein?", a:"Wacholder (Juniperus spp.)"},
+  {id:"04.01.34", kat:"04 Pflanzenschutz", f:"Warum sollte bei Gehölzen ab September keine Stickstoffdüngung mehr erfolgen?", a:"Späte N-Düngung fördert einen Neuaustrieb und verhindert die Winterfrosthärte der Triebe."},
+  {id:"04.01.36", kat:"04 Pflanzenschutz", f:"Was sind Vektoren im Zusammenhang mit Pflanzenkrankheiten?", a:"Vektoren verbreiten Krankheiten (z.B. Bienen bei Feuerbrand, Blattläuse bei Viren)."},
+  {id:"04.02.06", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Nützlinge, die durch Blühstreifen gefördert werden!", a:"1) Marienkäfer\n2) Bienen / Hummeln\n3) Schwebfliegen"},
+  {id:"04.02.08", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Nützlinge im ökologischen Obstbau, die Läuse fressen!", a:"1) Marienkäfer\n2) Florfliegenlarven"},
+  {id:"04.02.10", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Möglichkeiten, Lebensräume für Nützlinge in einer Obstplantage zu schaffen!", a:"1) Blühstreifen anlegen\n2) Insektenhotels aufstellen"},
+  {id:"04.02.20", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Möglichkeiten zur Förderung der Ansiedlung von Greifvögeln!", a:"1) Sitzkrücken aufstellen\n2) Nistkästen / Falken aufhängen"},
+  {id:"04.02.22", kat:"04 Pflanzenschutz", f:"Welches Bodenlebewesen wird durch häufigen Einsatz von Kupferpräparaten besonders geschädigt?", a:"Regenwurm"},
+  {id:"04.03.14", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei weitere meldepflichtige Quarantäneschädlinge (außer Asiat. Laubholzbockkäfer)!", a:"1) Marmorierte Baumwanze\n2) Japankäfer"},
+  {id:"04.04.02", kat:"04 Pflanzenschutz", f:"Erläutern Sie einen Unterschied zwischen Pflanzenstärkungsmitteln und Pflanzenschutzmitteln!", a:"Pflanzenstärkungsmittel benötigen keine Zulassung als Pflanzenschutzmittel und dürfen keine direkte Wirkung gegen Schaderreger haben."},
+  {id:"04.05.02", kat:"04 Pflanzenschutz", f:"Nennen Sie je ein Symptom für Echten und Falschen Mehltau!", a:"Echter Mehltau: Infektion auf der Blattoberseite, weißer abwischbarer Belag\nFalscher Mehltau: Infektion auf der Blattunterseite"},
+  {id:"04.05.08", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Apfelsorten mit hoher und zwei mit geringer Schorfanfälligkeit!", a:"Hoch anfällig: Kanzi, Gala\nGering anfällig: Topaz, Magic Star"},
+  {id:"04.05.12", kat:"04 Pflanzenschutz", f:"Unterscheidungsmerkmale Insekten vs. Spinnentiere im Erwachsenenstadium?", a:"Insekten: 6 Beine, Fühler vorhanden, meistens Flügel\nSpinnentiere: 8 Beine, keine Fühler, keine Flügel"},
+  {id:"04.05.16", kat:"04 Pflanzenschutz", f:"Ordnen Sie zu – Fraß- oder Saugschäden?\nBlattläuse, Dickmaulrüssler, Schnecken, Spinnmilben", a:"Saugschäden: Blattläuse, Spinnmilben\nFraßschäden: Dickmaulrüssler, Schnecken"},
+  {id:"04.05.22", kat:"04 Pflanzenschutz", f:"Nennen Sie drei weitere Käferarten, deren Larven Fraßschäden an Wurzeln verursachen!", a:"1) Junikäfer\n2) Dickmaulrüssler\n3) Gartenlaubkäfer"},
+  {id:"04.05.24", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Schädlinge im Erdbeeranbau!", a:"1) Erdbeerblütenstecher\n2) Kirschessigfliege / Blattläuse"},
+  {id:"04.05.26", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Schadwirkungen, die Blattläuse verursachen können!", a:"1) Saugschäden (Verformung, Virosen)\n2) Rußtau (Honigtau → Pilz)"},
+  {id:"04.06.02", kat:"04 Pflanzenschutz", f:"Erläutern Sie den Begriff „wirtschaftliche Schadensschwelle”!", a:"Der Schaden ist so groß wie die Kosten des Pflanzenschutzes – erst dann lohnt eine Bekämpfung."},
+  {id:"04.06.06", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Fehler, die zu Resistenzbildungen führen können!", a:"1) Unterdosierung\n2) Zu spät spritzen / immer gleicher Wirkstoff"},
+  {id:"04.06.10", kat:"04 Pflanzenschutz", f:"Wie kann man bei der Bekämpfung einer Resistenzbildung vorbeugen?", a:"1) Wirkstoffwechsel\n2) Biologische Bekämpfung einsetzen"},
+  {id:"04.06.14", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Faktoren, die für eine Schorfinfektion entscheidend sind!", a:"1) Sporenflug\n2) Temperatur\n3) Blattnässe / Feuchtigkeit (Dauer)"},
+  {id:"04.06.22", kat:"04 Pflanzenschutz", f:"In welchem Stadium infizieren sich Kirschen mit Monilia-Spitzendürre?", a:"Während der Blüte (weißes Kreuz bis Abblüte)."},
+  {id:"04.06.30", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Maßnahmen gegen die Kirschessigfliege (Drosophila suzukii)!", a:"1) Chemischer Pflanzenschutz\n2) Hygienemanagement\n3) Insektenschutznetze"},
+  {id:"04.07.08", kat:"04 Pflanzenschutz", f:"Was sind Pheromone im Zusammenhang mit dem biotechnischen Pflanzenschutz?", a:"Sexuallockstoffe (Duftstoffe) zur Anlockung von Insekten – dienen der Überwachung (Monitoring) von Schaderregern."},
+  {id:"04.07.10", kat:"04 Pflanzenschutz", f:"Erklären Sie die Wirkungsweise einer Pheromonfalle und nennen Sie zwei Schädlinge!", a:"Insekten werden durch einen Lockstoff angelockt und in der Falle gefangen → Monitoring von Anzahl und Zeitpunkt.\nEinsatz bei: Apfelwickler, Fruchtschalenwickler"},
+  {id:"04.07.18", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Möglichkeiten zur Vermeidung von Schäden durch Wühl- und Schermäuse!", a:"1) Giftweizen\n2) Fallen\n3) Greifvogelstangen"},
+  {id:"04.07.20", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Möglichkeiten zur Schadvogelabwehr im Obstbau!", a:"1) Netze\n2) Vogeldrachen\n3) Greifvogelgeräusche (akustische Abwehr)"},
+  {id:"04.08.04", kat:"04 Pflanzenschutz", f:"Welche Witterung sollte für die mechanische Unkrautbekämpfung herrschen?", a:"Trocken und sonnig – damit die Unkräuter schnell vertrocknen."},
+  {id:"04.09.02", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Pflanzenschädlinge und ihre natürlichen Gegenspieler!", a:"1) Blattlaus → Marienkäfer\n2) Blutlaus → Blutlauszehrwespe"},
+  {id:"04.09.12", kat:"04 Pflanzenschutz", f:"Nennen Sie je ein Beispiel für Räuber und Parasit als biologischen Nützling!", a:"Räuber: Falke / Bussard\nParasit: Blutlauszehrwespe"},
+  {id:"04.10.02", kat:"04 Pflanzenschutz", f:"Geben Sie zu den Anwendungsgebieten die Mittelgruppe an:\nPilzkrankheiten / Milben / Wildkräuter / Schnecken", a:"Pilzkrankheiten: Fungizide\nMilben: Akarizide\nWildkräuter: Herbizide\nSchnecken: Molluskizide"},
+  {id:"04.10.08", kat:"04 Pflanzenschutz", f:"Erklären Sie „kurative Wirkung” und „prophylaktische Wirkung” bei PSM!", a:"Kurative Wirkung: Wirkt nach der Infektion (heilend)\nProphylaktische Wirkung: Wirkt vorbeugend (vor der Infektion)"},
+  {id:"04.10.10", kat:"04 Pflanzenschutz", f:"Erklären Sie den Unterschied zwischen systemisch wirkenden PSM und Kontakt-PSM!", a:"Systemisch: wird von der Pflanze aufgenommen und im Gewebe transportiert\nKontaktwirkung: wirkt nur dort, wo das Mittel die Pflanze trifft"},
+  {id:"04.10.16", kat:"04 Pflanzenschutz", f:"Nennen Sie zwei Wirkstoffe im ökologischen Gartenbau gegen pilzliche Schaderreger!", a:"1) Kupfer\n2) Schwefel"},
+  {id:"04.11.12", kat:"04 Pflanzenschutz", f:"Nennen Sie ein Mittel zur chemischen Fruchtausdünnung und geeignete Witterung!", a:"Mittel: Cerone (Ethephon)\nGeeig. Witterung: trocken, sonnig, warm (ca. 18–24°C)"},
+  {id:"04.12.02", kat:"04 Pflanzenschutz", f:"Erläutern Sie die Begriffe „Emulsion” und „Suspension”!", a:"Emulsion: Öl-Wasser-Gemisch (z.B. Milch)\nSuspension: Flüssigkeit mit feinen festen Bestandteilen (z.B. Kupferpräparat)"},
+  {id:"04.12.06", kat:"04 Pflanzenschutz", f:"Wie hoch sollte der Spritzdruck bei der Rückenspritze (Flachstrahldüse) beim Herbizidausbringen sein?", a:"Ca. 2 bar"},
+  {id:"04.12.08", kat:"04 Pflanzenschutz", f:"Wie oft müssen Feldspritzen/Karrenspritzen zum Spritzen-TÜV vorgeführt werden?", a:"Alle 3 Jahre"},
+  {id:"04.12.14", kat:"04 Pflanzenschutz", f:"Aus welchem Grund werden Luftinjektordüsen eingesetzt?", a:"Zur Minderung der Abdrift (erzeugen größere Tropfen durch Luftbeimischung)."},
+  {id:"04.12.16", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Möglichkeiten, die Abdrift im Obstbau zu minimieren!", a:"1) Richtige (abdriftmindernde) Düsen\n2) Windschutzhecken\n3) Luftleitbleche am Sprühgerät"},
+  {id:"04.12.30", kat:"04 Pflanzenschutz", f:"Warum sind die frühen Abendstunden oft die beste Zeit zum Ausbringen von PSM?", a:"1) Beginnende Taufeuchte (bessere Benetzung)\n2) Wenig Wind (geringere Abdrift)"},
+  {id:"04.13.02", kat:"04 Pflanzenschutz", f:"Nennen Sie vier Angaben, die auf dem Beipackzettel eines PSM stehen müssen!", a:"1) Wirkstoff\n2) Anwendungsbereich (Indikation)\n3) Bienengefährlichkeit\n4) Gefahrstoffzeichen (Piktogramme)"},
+  {id:"04.13.06", kat:"04 Pflanzenschutz", f:"Erläutern Sie die Bienenschutzkennzeichnungen B1, B2, B4!", a:"B1: Bienengefährlich – darf nicht auf blühende Pflanzen ausgebracht werden\nB2: Bienengefährlich – Einsatz zwischen Ende des Bienenfluges und 23 Uhr erlaubt\nB4: Bienenungefährlich"},
+  {id:"04.13.18", kat:"04 Pflanzenschutz", f:"Nennen Sie vier Vorschriften für die Lagerung von PSM im Betrieb!", a:"1) Belüfteter Raum\n2) Kein Zugang für Unbefugte\n3) Auffangwanne\n4) Feuersichere Lagerung"},
+  {id:"04.13.20", kat:"04 Pflanzenschutz", f:"Nennen Sie drei Angaben, die im Spritztagebuch dokumentiert werden müssen!", a:"1) Was gespritzt wurde (Mittel)\n2) Wer gespritzt hat\n3) Wo gespritzt wurde (Fläche / Kultur)"},
+  {id:"04.13.24", kat:"04 Pflanzenschutz", f:"Erklären Sie den Begriff „Wartezeit” bei PSM!", a:"Der Zeitraum, der zwischen der letzten Anwendung des PSM und der frühestmöglichen Ernte mindestens eingehalten werden muss."},
+  {id:"04.13.30", kat:"04 Pflanzenschutz", f:"Erläutern Sie den Begriff „Indikationszulassung”!", a:"Ein PSM ist nur für bestimmte Kulturen und bestimmte Schaderreger zugelassen (= Indikation), z.B. Apfel gegen Blattläuse."},
+  {id:"04.13.44", kat:"04 Pflanzenschutz", f:"Erklären Sie den Begriff des integrierten Pflanzenschutzes!", a:"„So viel wie nötig, so wenig wie möglich” – Kombination aller Maßnahmen (vorbeugend, biologisch, biotechnisch, chemisch), wobei chemische Mittel das letzte Mittel sind."},
+
+  // ── 05. BEWÄSSERUNG ──────────────────────────────────────────────
+  {id:"05.01.02", kat:"05 Bewässerung", f:"Nennen Sie zwei Möglichkeiten der Wasserbeschaffung für einen Freilandbetrieb!", a:"1) Brunnen\n2) Rückhaltebecken"},
+  {id:"05.01.10", kat:"05 Bewässerung", f:"Welche Gefahr besteht für Äpfel bei der Beregnung mit gelöstem 2-wertigem Eisen?", a:"Berostung der Früchte (eisenhaltiges Wasser hinterlässt Rost-/Verfärbungsflecken auf der Fruchtschale)."},
+  {id:"05.03.04", kat:"05 Bewässerung", f:"Bis zu welcher Temperatur sind die Entwicklungsstadien bei Äpfeln frostresistent?\n• Winterruhe / Grüne Spitzen / Mausohrstadium / Ballonstadium / Vollblüte", a:"Winterruhe: −20 °C\nGrüne Spitzen: −7 °C\nMausohrstadium: −5,5 °C\nBallonstadium: −2 °C\nVollblüte: 0 °C"},
+  {id:"05.03.06", kat:"05 Bewässerung", f:"Erläutern Sie das physikalische Prinzip der Frostschutzberegnung!", a:"Beim Gefrieren des Wassers wird Wärme (Kristallisationswärme) freigesetzt → die Blüten bleiben auf ca. 0 °C, solange die Beregnung läuft."},
+  {id:"05.03.08", kat:"05 Bewässerung", f:"Bis zu welcher Temperatur ist die Frostschutzberegnung wirksam?", a:"Bis ca. −8 °C"},
+  {id:"05.03.12", kat:"05 Bewässerung", f:"Welche Wassermenge wird für eine Frostschutzberegnung pro ha und Stunde benötigt?", a:"Ca. 30–40 m³/ha/h"},
+  {id:"05.03.14", kat:"05 Bewässerung", f:"Wie hoch muss die Regendichte bei einer Frostschutzberegnung sein?", a:"Ca. 3–4 mm/h"},
+  {id:"05.03.16", kat:"05 Bewässerung", f:"Welcher Regner ist für die Frostschutzberegnung geeignet?", a:"Schwinghebelberegner mit einer Umdrehungszeit unter 1 Minute (schnelle Rotationszeit = gleichmäßige Eisbildung)."},
+  {id:"05.04.02", kat:"05 Bewässerung", f:"Die relative Luftfeuchte beträgt 75 %. Was bedeutet das?", a:"Die Luft enthält 75 % der maximal aufnehmbaren Wassermenge bei dieser Temperatur."},
+
+  // ── 08. KÜHLLAGER ──────────────────────────────────────────────
+  {id:"08.01.02", kat:"08 Kühllager", f:"Erläutern Sie einen Unterschied zwischen normalem Kühllager und CA/ULO-Lager!", a:"CA/ULO-Lager: zusätzlich zur Temperaturabsenkung wird die Gaszusammensetzung (O₂, CO₂) kontrolliert – ULO = Ultra Low Oxygen."},
+  {id:"08.01.04", kat:"08 Kühllager", f:"Wofür stehen CA, DCA und ULO bei der Kühllagerung?", a:"CA: Controlled Atmosphere (kontrollierte Atmosphäre)\nDCA: Dynamic Controlled Atmosphere\nULO: Ultra Low Oxygen"},
+  {id:"08.01.06", kat:"08 Kühllager", f:"Warum kann sich im Kühlhaus am Verdampfer Eis bilden?", a:"Der Verdampfer ist der kälteste Punkt im Raum → dort kondensiert Feuchtigkeit, die bei Temperaturen unter 0 °C gefriert."},
+  {id:"08.01.08", kat:"08 Kühllager", f:"Warum wird der Verdampfer im Kühlhaus kalt?", a:"Das Kältemittel verdampft am Verdampfer und entzieht dabei dem Raum Wärmeenergie (Verdampfungsenthalpie)."},
+  {id:"08.02.06", kat:"08 Kühllager", f:"Nennen Sie zwei Möglichkeiten zur Senkung des CO₂-Gehaltes bei der Apfellagerung!", a:"1) Brandkalk (Kalkhydrat absorbiert CO₂)\n2) CO₂-Adsorber"},
+  {id:"08.02.08", kat:"08 Kühllager", f:"Wie hoch ist die optimale Temperatur für die Lagerung wurzelnackter Gehölze im Kühlhaus?", a:"Ca. 0–3 °C"},
+  {id:"08.02.10", kat:"08 Kühllager", f:"Wozu wird bei der Apfellagerung SmartFresh™ eingesetzt?", a:"Damit die Äpfel nicht nachreifen (hemmt die Ethylenwirkung)."},
+
+  // ── 09. MASCHINEN ──────────────────────────────────────────────
+  {id:"09.01.02", kat:"09 Maschinen", f:"Nennen Sie die Unterscheidungsmerkmale für:\n• Viertakt-Ottomotor\n• Viertakt-Dieselmotor\n• Zweitakt-Benzinmotor", a:"Ottomotor: Zündkerze + Ölwanne\nDieselmotor: Selbstzündung + Ölwanne\nZweitakt-Benzin: Zündkerze + keine Ölwanne (Ölgemisch im Kraftstoff)"},
+  {id:"09.01.06", kat:"09 Maschinen", f:"Warum wird dem Kraftstoff bei 2-Takt-Motoren Öl zugegeben?", a:"Weil 2-Takt-Motoren keine separate Ölwanne haben – die Schmierung erfolgt über das Kraftstoff-Öl-Gemisch."},
+  {id:"09.01.16", kat:"09 Maschinen", f:"Für ein Gerät mit 2-Taktmotor werden 5 Liter Kraftstoff 1:50 angemischt. Wie viel ml Öl?", a:"100 ml Öl (5000 ml ÷ 50 = 100 ml)"},
+  {id:"09.01.18", kat:"09 Maschinen", f:"Welches Gas verursacht bei Verbrennungsmotoren in geschlossenen Räumen eine Gasvergiftung?", a:"Kohlenmonoxid (CO)"},
+  {id:"09.02.04", kat:"09 Maschinen", f:"Nennen Sie drei Möglichkeiten zur Verminderung von Bodenverdichtungen durch Schlepper!", a:"1) Geringerer Reifendruck\n2) Zwillingsreifen\n3) Breite Reifen"},
+  {id:"09.02.06", kat:"09 Maschinen", f:"Welche Zapfwellen-Drehzahl ist bei den meisten zapfwellenbetriebenen Geräten vorgegeben?", a:"540 U/min"},
+  {id:"09.02.12", kat:"09 Maschinen", f:"Nennen Sie je ein Gerät für: Tiefenbearbeitung, Grundbodenbearbeitung, flache Bodenbearbeitung!", a:"Tiefenbearbeitung: Untergrundlockerer / Tiefengrubber\nGrundbodenbearbeitung: Pflug\nFlache Bodenbearbeitung: Kreiselegge / Fräse"},
+  {id:"09.02.20", kat:"09 Maschinen", f:"Nennen Sie drei Vorteile einer Spatenmaschine im Vergleich zum Pflug!", a:"1) Keine Pflugsohle\n2) Kein Wenden des Bodens\n3) Keine Schollenbildung"},
+  {id:"09.03.10", kat:"09 Maschinen", f:"Nennen Sie zwei Kulturen, in denen Vollerntemaschinen eingesetzt werden!", a:"1) Heidelbeeren\n2) Aronia"},
+  {id:"09.03.18", kat:"09 Maschinen", f:"Erläutern Sie die Gefahren bei mechanischer Blütenausdünnung (Darwin-Maschine):\na) vor der Königsblüte\nb) nach der Vollblüte", a:"a) Zu starke Ausdünnungswirkung\nb) Zu geringe Ausdünnungswirkung / beschädigte Früchte"},
+
+  // ── 18. VEGETATIONSTECHNIK ──────────────────────────────────────────────
+  {id:"18.03.02", kat:"18 Vegetationstechnik", f:"Worauf müssen Sie achten, wenn Sie einen Obstbaum auf \"Saftwaage\" schneiden?", a:"Schnitte waagerecht zum Stammabgang – kein hängendes Holz (alle Äste horizontal ausrichten)."},
+  {id:"18.03.08", kat:"18 Vegetationstechnik", f:"Nennen Sie zwei Maßnahmen, die das Anwachsen von wurzelnackten Gehölzen fördern!", a:"1) Für Bodenschluss sorgen\n2) Boden feucht halten / regelmäßig bewässern"},
+  {id:"18.03.22", kat:"18 Vegetationstechnik", f:"Warum werden Bäume bei der Pflanzung nie tiefer gesetzt als in der Baumschule?", a:"Um \"Freimachen\" (Stammfäule) zu verhindern und den Wurzelkörper optimal nutzen zu können."},
+  {id:"18.03.28", kat:"18 Vegetationstechnik", f:"Warum sollte mineralischer Dünger bei der Pflanzung nicht direkt an die Wurzeln?", a:"Um Versalzung / Salzschäden an den Feinwurzeln zu verhindern."},
+  {id:"18.03.46", kat:"18 Vegetationstechnik", f:"Warum sollten bei Apfelanlagen die Baumreihen Nord-Süd ausgerichtet sein?", a:"Damit die Sonne auf alle Seiten der Baumreihe scheint → bessere Ausfärbung der Früchte."},
+  {id:"18.04.04", kat:"18 Vegetationstechnik", f:"Wozu dienen Weißanstriche an Obstbäumen?", a:"Zur Vermeidung von Frostrissen (Rindenrissen durch Temperaturschwankungen) und teilweise gegen Wildverbiss."},
+  {id:"18.04.10", kat:"18 Vegetationstechnik", f:"Nennen Sie drei Vorteile von Akkugeräten gegenüber kraftstoffbetriebenen Geräten!", a:"1) Keine Abgase\n2) Leise\n3) Weniger Vibrationen"},
+  {id:"18.04.24", kat:"18 Vegetationstechnik", f:"In welchem Zeitraum dürfen Landschaftshecken laut Naturschutzgesetz nicht auf den Stock gesetzt werden?", a:"01. März bis 30. September – wegen der Brut- und Setzzeit."},
+  {id:"18.04.30", kat:"18 Vegetationstechnik", f:"Welchen Vorteil hat ein langer Zapfen gegenüber einem kurzen Zapfen beim Rückschnitt?", a:"Die Schnittwunde liegt nicht am Stamm – sie kann eintrocknen, ohne den Hauptstamm zu gefährden."},
+
+  // ── 20. BETRIEBSPLANUNG ──────────────────────────────────────────────
+  {id:"20.01.04", kat:"20 Betriebsplanung", f:"Nennen Sie zwei natürliche Standortfaktoren für einen Gartenbaubetrieb!", a:"1) Bodenart\n2) Wasserverfügbarkeit"},
+  {id:"20.01.08", kat:"20 Betriebsplanung", f:"Nennen Sie zwei wirtschaftliche Standortfaktoren für einen Gartenbaubetrieb!", a:"1) Wasserverfügbarkeit\n2) Bodenart (Grundstückspreise / Flächenverfügbarkeit)"},
+  {id:"20.01.14", kat:"20 Betriebsplanung", f:"Nennen Sie je einen Vorteil und Nachteil der Spezialisierung auf wenige Kulturen!", a:"Vorteil: Übersichtlich / hohe Fachkompetenz\nNachteil: Hohes wirtschaftliches Risiko bei Marktschwäche"},
+  {id:"20.01.16", kat:"20 Betriebsplanung", f:"Nennen Sie je einen Vorteil beim Absatz an Endverbraucher bzw. Großhandel!", a:"Endverbraucher: Bessere Preise\nGroßhandel: Größere abnehmbare Mengen"},
+  {id:"20.02.04", kat:"20 Betriebsplanung", f:"Nennen Sie zwei Absatzwege für einen Obstbaubetrieb!", a:"1) Elbe Obst / Absatzgenossenschaft\n2) Direktvermarktung"},
+  {id:"20.05.08", kat:"20 Betriebsplanung", f:"Welche Durchschnittserträge sind im Vollertrag zu erwarten?\n• Apfel / Süßkirsche / Erdbeere", a:"Apfel: ca. 500 dt/ha\nSüßkirsche: ca. 200 dt/ha\nErdbeere: ca. 150 dt/ha"},
+  {id:"20.06.04", kat:"20 Betriebsplanung", f:"Nennen Sie zwei Organisationen in Niedersachsen für Informationen über Pflanzenkrankheiten!", a:"1) Obstbauversuchsring (OVR) / Esteburg\n2) ÖON (Ökoring Niedersachsen)"},
+  {id:"20.07.02", kat:"20 Betriebsplanung", f:"Nennen Sie zwei produktionstechnische Auflagen bei der Umstellung auf ökologische Wirtschaftsweise!", a:"1) Keine chemisch-synthetischen PSM verwenden\n2) Keine synthetischen Stickstoffdünger"},
+  {id:"20.07.06", kat:"20 Betriebsplanung", f:"Nennen Sie zwei Anbauverbände für den ökologischen Anbau!", a:"1) Demeter\n2) Bioland"},
+  {id:"20.07.14", kat:"20 Betriebsplanung", f:"Nennen Sie drei Maßnahmen zur Förderung der Biodiversität in Obstanlagen!", a:"1) Blühstreifen anlegen\n2) Nistkästen aufhängen\n3) Insektenhotels aufstellen"},
+  {id:"20.07.24", kat:"20 Betriebsplanung", f:"Warum sollten Grünstreifen in einer Obstanlage nicht auf einmal, sondern alternierend gemäht werden?", a:"Zum Insektenschutz – es gibt immer ein Habitat für Nützlinge und Bestäuber (Blüten bleiben erhalten)."},
+  {id:"20.07.34", kat:"20 Betriebsplanung", f:"Nennen Sie zwei Vorteile und zwei Nachteile von Mauerbienen gegenüber Honigbienen!", a:"Vorteile: 1) Fliegen auch bei niedrigen Temperaturen\n2) Bessere Bestäubung pro Tier\nNachteile: 1) Unkontrollierbare Bestandsgröße\n2) Geringere Gesamtbestäubungsleistung"},
+
+  // ── 21. BERECHNUNGEN ──────────────────────────────────────────────
+  {id:"21.01.02", kat:"21 Berechnungen", f:"Eine Allee soll beidseitig bepflanzt werden. Straße: 1,8 km, Abstand: 25 m. Wie viele Hochstämme?", a:"(1800 ÷ 25) + 1 = 73 Bäume je Seite × 2 = 146 Bäume"},
+  {id:"21.01.10", kat:"21 Berechnungen", f:"Obstbaumreihe: Länge 180 m, Abstand 4,5 m, an beiden Enden je ein Baum. Wie viele Bäume?", a:"(180 ÷ 4,5) + 1 = 41 Bäume"},
+  {id:"21.03.12", kat:"21 Berechnungen", f:"Erdbeerfläche 1,2 ha, 5% Vorgewende, Pflanzabstand 0,5 m × 0,25 m. Wie viele Pflanzen?", a:"Nutzfläche: 12.000 m² × 0,95 = 11.400 m²\nFläche je Pflanze: 0,5 × 0,25 = 0,125 m²\n11.400 ÷ 0,125 = 91.200 Pflanzen"},
+  {id:"21.05.04", kat:"21 Berechnungen", f:"Am Wochenende hat es 20 mm geregnet. Wie viel Liter pro m²?", a:"20 Liter pro m² (1 mm = 1 L/m²)"},
+  {id:"21.05.16", kat:"21 Berechnungen", f:"Wie viel Liter Wasser sind nötig, um mit 125 ml Spritzmittel eine 0,5%ige Spritzbrühe herzustellen?", a:"125 ml ÷ 0,005 = 25.000 ml = 25 Liter"},
+  {id:"21.05.18", kat:"21 Berechnungen", f:"Pflanzenschutzmaßnahme auf 800 m². Mittelaufwand: 2.000 ml/ha. Wie viel ml werden benötigt?", a:"800 ÷ 10.000 × 2.000 = 160 ml"},
+  {id:"21.07.02", kat:"21 Berechnungen", f:"Linearer Abschreibungswert einer Maschine: Anschaffung 30.000 €, Nutzungsdauer 8 Jahre?", a:"30.000 € ÷ 8 = 3.750 € pro Jahr"},
+  {id:"21.07.04", kat:"21 Berechnungen", f:"Festkosten je Betriebsstunde für Schlepper:\nAnschaffung 72.000 €, 8 Jahre, 4% Zinsen vom halben Neupreis, Versicherung 1.000 €/Jahr, 1.600 h/Jahr", a:"AfA: 72.000 ÷ 8 = 9.000 €\nZinsen: 36.000 × 4% = 1.440 €\nVersicherung: 1.000 €\nSumme: 11.440 € ÷ 1.600 h = 7,15 €/h"},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────
+let queue = [];
+let current = 0;
+let richtig = 0, falsch = 0;
+let flipped = false;
+let activeKat = 'Alle';
+
+function getKategorien() {
+  const s = new Set();
+  FRAGEN.forEach(f => s.add(f.kat));
+  return ['Alle', ...Array.from(s).sort()];
+}
+
+function buildCatNav() {
+  const nav = document.getElementById('catNav');
+  nav.innerHTML = '';
+  getKategorien().forEach(k => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (k === activeKat ? ' active' : '');
+    btn.textContent = k === 'Alle' ? '🌿 Alle Themen' : k;
+    btn.onclick = () => filterCat(k);
+    nav.appendChild(btn);
+  });
+}
+
+function filterCat(kat) {
+  activeKat = kat;
+  document.querySelectorAll('.cat-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.replace('🌿 ','') === kat || (kat==='Alle' && b.textContent==='🌿 Alle Themen'));
+  });
+  resetQuiz();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function resetQuiz() {
+  richtig = 0; falsch = 0; current = 0;
+  queue = shuffle([...(activeKat === 'Alle' ? FRAGEN : FRAGEN.filter(f => f.kat === activeKat))]);
+  updateStats();
+  document.getElementById('doneMsg').classList.remove('show');
+  document.getElementById('cardContainer').style.display = '';
+  document.getElementById('flipTip').style.display = '';
+  document.getElementById('controlRow').style.display = '';
+  document.getElementById('feedbackRow').classList.remove('show');
+  showCard();
+}
+
+function showCard() {
+  if (current >= queue.length) { showDone(); return; }
+  const q = queue[current];
+  document.getElementById('cardNr').textContent = `Frage ${current + 1} von ${queue.length}`;
+  document.getElementById('cardCat').textContent = q.kat;
+  document.getElementById('cardQ').innerHTML = q.f.replace(/\n/g, '<br>');
+  document.getElementById('cardA').innerHTML = q.a.replace(/\n/g, '<br>');
+  const card = document.getElementById('card');
+  card.classList.remove('flipped');
+  flipped = false;
+  document.getElementById('feedbackRow').classList.remove('show');
+  document.getElementById('flipTip').style.display = '';
+  updateProgress();
+}
+
+function flipCard() {
+  const card = document.getElementById('card');
+  card.classList.toggle('flipped');
+  flipped = !flipped;
+  if (flipped) {
+    document.getElementById('feedbackRow').classList.add('show');
+    document.getElementById('flipTip').style.display = 'none';
+  } else {
+    document.getElementById('feedbackRow').classList.remove('show');
+    document.getElementById('flipTip').style.display = '';
+  }
+}
+
+function bewerten(ok) {
+  if (ok) richtig++; else falsch++;
+  updateStats();
+  current++;
+  showCard();
+}
+
+function naechste() {
+  current++;
+  showCard();
+}
+
+function zufaellig() {
+  current = Math.floor(Math.random() * queue.length);
+  showCard();
+}
+
+function updateStats() {
+  document.getElementById('statRichtig').textContent = richtig;
+  document.getElementById('statFalsch').textContent = falsch;
+  document.getElementById('statGesamt').textContent = richtig + falsch;
+}
+
+function updateProgress() {
+  const total = queue.length;
+  const done = current;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+}
+
+function showDone() {
+  const total = richtig + falsch;
+  const pct = total > 0 ? Math.round(richtig / total * 100) : 0;
+  const ring = document.getElementById('scoreRing');
+  ring.style.background = `conic-gradient(#4caf50 ${pct}%, #e0e0e0 0%)`;
+  ring.textContent = pct + '%';
+  const msg = pct >= 80 ? '🎉 Sehr gut! Du bist gut vorbereitet für Dienstag!'
+    : pct >= 60 ? '👍 Guter Fortschritt – noch ein bisschen üben!'
+    : '💪 Nicht aufgeben – nochmal durchgehen!';
+  document.getElementById('doneText').textContent = msg;
+  document.getElementById('doneMsg').classList.add('show');
+  document.getElementById('cardContainer').style.display = 'none';
+  document.getElementById('flipTip').style.display = 'none';
+  document.getElementById('controlRow').style.display = 'none';
+  document.getElementById('feedbackRow').classList.remove('show');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────
+buildCatNav();
+resetQuiz();
+</script>
+</body>
+</html>
